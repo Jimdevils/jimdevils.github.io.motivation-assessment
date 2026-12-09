@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>แบบประเมินแรงจูงใจในการปรับเปลี่ยนพฤติกรรม (10 ข้อ)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <meta name="theme-color" content="#0f766e" />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'Sarabun', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
+    .radio-card input:checked + div {
+      background-color: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.25);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-teal-800 to-emerald-700 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="./icon.png" alt="Logo" class="w-10 h-10 rounded-xl shadow border border-white/20 object-cover" />
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">ระบบประเมินแรงจูงใจ 10 ข้อ</h1>
+          <p class="text-xs text-teal-100">ประเมินการเปลี่ยนแปลง Precontemplation → Determination</p>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button id="btnTabStaff" onclick="switchView('staff')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-teal-800 shadow">
+          แบบประเมิน
+        </button>
+        <button id="btnTabAdmin" onclick="openAdminModal()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-teal-900/60 text-white border border-white/20 hover:bg-teal-900">
+          Admin Dashboard
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: PRACTITIONER (STAFF) ==================== -->
+  <main id="staffView" class="max-w-3xl mx-auto px-4 pt-5">
+    
+    <!-- คำชี้แจง -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 mb-5">
+      <div class="flex items-center justify-between mb-2">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+          สำหรับผู้ปฏิบัติงาน (บันทึกข้อมูลเท่านั้น)
+        </span>
+        <span class="text-xs text-slate-400">คะแนนเต็ม 40 คะแนน</span>
+      </div>
+      <h2 class="font-bold text-lg text-slate-800 mb-1">แบบประเมินแรงจูงใจในการปรับเปลี่ยนพฤติกรรมการใช้สุราและสารเสพติด</h2>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        <strong>คำชี้แจง:</strong> ขอให้ผู้ป่วยอ่านข้อความแต่ละข้อ และเลือกระดับความคิดเห็นที่ตรงกับความรู้สึกและความตั้งใจของตนเองในปัจจุบันมากที่สุด โดยไม่มีคำตอบถูกหรือผิด
+      </p>
+    </div>
+
+    <form id="assessmentForm" onsubmit="submitAssessment(event)" class="space-y-5">
+      <!-- ข้อมูลผู้ป่วย -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+        <h3 class="font-bold text-teal-800 mb-3 text-base border-b pb-2">ข้อมูลทั่วไปและการประเมิน</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">ระยะเวลาที่ประเมิน <span class="text-rose-500">*</span></label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="radio-card cursor-pointer">
+                <input type="radio" name="phase" value="แรกรับ" class="hidden" required />
+                <div class="text-center py-2.5 px-3 rounded-xl border border-slate-300 text-sm font-semibold transition">
+                  1. แรกรับบำบัด
+                </div>
+              </label>
+              <label class="radio-card cursor-pointer">
+                <input type="radio" name="phase" value="ก่อนจำหน่าย" class="hidden" required checked />
+                <div class="text-center py-2.5 px-3 rounded-xl border border-slate-300 text-sm font-semibold transition">
+                  2. ก่อนจำหน่าย
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">วันที่ประเมิน <span class="text-rose-500">*</span></label>
+            <input type="date" id="assessmentDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">HN ผู้ป่วย <span class="text-rose-500">*</span></label>
+            <input type="text" id="hn" placeholder="เช่น 69001234" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+            <p class="text-[11px] text-slate-400 mt-1">* ใช้ HN เดียวกันระหว่างแรกรับและก่อนจำหน่ายเพื่อเทียบผลอัตโนมัติ</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">ชื่อ - สกุล ผู้ป่วย <span class="text-rose-500">*</span></label>
+            <input type="text" id="patientName" placeholder="ระบุชื่อ-สกุล" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">หอผู้ป่วย / หน่วยงาน</label>
+            <input type="text" id="ward" value="กลุ่มงานจิตเวชสุราและสารเสพติด" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">ผู้ประเมิน (พยาบาล/บุคลากร) <span class="text-rose-500">*</span></label>
+            <input type="text" id="assessorName" placeholder="ระบุชื่อผู้ประเมิน" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- รายการคำถาม 10 ข้อ -->
+      <div id="questionsContainer" class="space-y-4"></div>
+
+      <!-- แถบแสดงคะแนน Real-time & ปุ่มบันทึก -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-teal-200 sticky bottom-3 z-20">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs text-slate-500">คะแนนรวมปัจจุบัน</div>
+            <div class="flex items-baseline gap-2">
+              <span id="liveScore" class="text-2xl font-bold text-teal-700">0</span>
+              <span class="text-sm text-slate-500">/ 40 คะแนน</span>
+              <span id="liveBadge" class="ml-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">
+                Precontemplation
+              </span>
+            </div>
+          </div>
+          <button type="submit" id="btnSubmit" class="w-full sm:w-auto bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 px-6 rounded-xl shadow transition flex items-center justify-center gap-2">
+            <span>บันทึกผลและแปลผลคะแนน</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Result Modal / Card หลังบันทึกเสร็จ -->
+    <div id="resultModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+        <div class="text-center mb-4">
+          <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-2 text-2xl font-bold">✓</div>
+          <h3 class="text-xl font-bold text-slate-800">บันทึกผลการประเมินสำเร็จ</h3>
+          <p id="resPatientInfo" class="text-sm text-slate-500"></p>
+        </div>
+
+        <!-- กล่องสรุปคะแนน -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-4 text-center">
+          <div class="text-xs font-semibold text-slate-500 uppercase">ระดับแรงจูงใจ (<span id="resPhase"></span>)</div>
+          <div id="resScoreBig" class="text-4xl font-extrabold text-teal-700 my-1">0/40</div>
+          <div id="resStageBadge" class="inline-block px-3 py-1 rounded-full text-sm font-bold bg-teal-100 text-teal-800 mb-2"></div>
+          <p id="resMeaning" class="text-sm text-slate-600"></p>
+        </div>
+
+        <!-- กล่องตรวจสอบเกณฑ์ข้อ 7-10 -->
+        <div id="resCriteriaBox" class="rounded-2xl p-3.5 mb-4 text-sm border"></div>
+
+        <!-- กล่องเปรียบเทียบแรกรับ vs ก่อนจำหน่าย (แสดงเมื่อมีข้อมูลคู่) -->
+        <div id="resComparisonBox" class="hidden bg-gradient-to-br from-teal-50 to-emerald-50 rounded-2xl p-4 border border-teal-200 mb-4">
+          <h4 class="font-bold text-teal-900 text-sm mb-3 text-center">ผลการเปลี่ยนแปลงแรงจูงใจรายบุคคล</h4>
+          <div class="grid grid-cols-3 gap-2 text-center items-center">
+            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+              <div class="text-[11px] text-slate-500">ก่อนเข้ารับการบำบัด</div>
+              <div id="cmpPreScore" class="text-lg font-bold text-rose-600">-</div>
+              <div id="cmpPreStage" class="text-[11px] font-semibold text-slate-700 truncate">-</div>
+            </div>
+            <div class="bg-emerald-600 text-white p-2.5 rounded-xl shadow-sm">
+              <div class="text-[11px] text-emerald-100">เปลี่ยนแปลง</div>
+              <div id="cmpDiff" class="text-lg font-extrabold">+0</div>
+              <div class="text-[10px]">คะแนน</div>
+            </div>
+            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+              <div class="text-[11px] text-slate-500">ก่อนจำหน่าย</div>
+              <div id="cmpPostScore" class="text-lg font-bold text-emerald-700">-</div>
+              <div id="cmpPostStage" class="text-[11px] font-semibold text-slate-700 truncate">-</div>
+            </div>
+          </div>
+          <p id="cmpSummaryText" class="text-xs text-teal-900 font-medium mt-3 text-center"></p>
+        </div>
+
+        <button onclick="resetAndCloseModal()" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 rounded-xl transition">
+          ประเมินผู้ป่วยรายถัดไป
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 2: ADMIN EXECUTIVE DASHBOARD ==================== -->
+  <section id="adminView" class="hidden max-w-6xl mx-auto px-4 pt-6">
+    
+    <!-- Top Filter & Export Bar -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Admin Mode</span>
+          <h2 class="text-lg font-bold text-slate-800">Executive Dashboard สรุปผลแรงจูงใจผู้ป่วย</h2>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">ตัวชี้วัดหลัก: ร้อยละของผู้ป่วยที่เปลี่ยนจาก Precontemplation เป็น Determination ก่อนจำหน่าย</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <select id="monthFilter" onchange="renderDashboard()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-600">
+          <option value="ALL">ทุกเดือน (ภาพรวมทั้งหมด)</option>
+        </select>
+        <button onclick="fetchAdminData()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">
+          รีเฟรช
+        </button>
+        <button onclick="exportCSV()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
+          Export CSV
+        </button>
+        <button onclick="window.print()" class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">
+          พิมพ์รายงาน
+        </button>
+        <button onclick="logoutAdmin()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold">
+          ออกจาก Admin
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 border-l-4 border-l-teal-600">
+        <div class="text-xs font-semibold text-slate-500">อัตราเปลี่ยน Precontemplation → Determination</div>
+        <div id="kpiConversionRate" class="text-3xl font-extrabold text-teal-700 mt-1">0.0%</div>
+        <div id="kpiConversionSub" class="text-xs text-slate-500 mt-1">0 จาก 0 ราย (กลุ่มแรกรับ Precontemplation)</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 border-l-4 border-l-emerald-600">
+        <div class="text-xs font-semibold text-slate-500">ก่อนจำหน่ายอยู่ระดับ Determination</div>
+        <div id="kpiPostDetermination" class="text-3xl font-extrabold text-emerald-700 mt-1">0 ราย</div>
+        <div id="kpiPostDetSub" class="text-xs text-slate-500 mt-1">คิดเป็น 0% ของผู้ป่วยประเมินก่อนจำหน่าย</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 border-l-4 border-l-amber-500">
+        <div class="text-xs font-semibold text-slate-500">คะแนนเฉลี่ยที่เพิ่มขึ้น (แรกรับ → จำหน่าย)</div>
+        <div id="kpiAvgGain" class="text-3xl font-extrabold text-amber-600 mt-1">+0.0</div>
+        <div id="kpiAvgSub" class="text-xs text-slate-500 mt-1">แรกรับเฉลี่ย 0.0 → ก่อนจำหน่าย 0.0</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 border-l-4 border-l-indigo-600">
+        <div class="text-xs font-semibold text-slate-500">จำนวนการประเมินทั้งหมดในรอบที่เลือก</div>
+        <div id="kpiTotalAssessments" class="text-3xl font-extrabold text-indigo-700 mt-1">0 ครั้ง</div>
+        <div id="kpiTotalSub" class="text-xs text-slate-500 mt-1">แรกรับ 0 | ก่อนจำหน่าย 0</div>
+      </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h3 class="font-bold text-slate-800 text-sm mb-3">เปรียบเทียบระดับแรงจูงใจ: แรกรับ vs ก่อนจำหน่าย</h3>
+        <div class="h-64">
+          <canvas id="stageChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h3 class="font-bold text-slate-800 text-sm mb-3">ผลลัพธ์กลุ่ม Precontemplation แรกรับ เมื่อถึงก่อนจำหน่าย</h3>
+        <div class="h-64 flex items-center justify-center">
+          <canvas id="conversionChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ตารางติดตามผู้ป่วยรายบุคคล (จับคู่แรกรับ - ก่อนจำหน่าย) -->
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 mb-6">
+      <h3 class="font-bold text-slate-800 text-base mb-1">ตารางเปรียบเทียบผลรายบุคคล (แรกรับ vs ก่อนจำหน่าย)</h3>
+      <p class="text-xs text-slate-500 mb-4">จับคู่อัตโนมัติด้วย HN เพื่อติดตามพัฒนาการและรายงานกลุ่มที่ไม่เปลี่ยนระดับหรือเปลี่ยนไประดับอื่น</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 text-xs">
+              <th class="p-3 rounded-tl-xl">HN</th>
+              <th class="p-3">ชื่อ-สกุล</th>
+              <th class="p-3">แรกรับ (คะแนน/ระดับ)</th>
+              <th class="p-3">ก่อนจำหน่าย (คะแนน/ระดับ)</th>
+              <th class="p-3 text-center">ผลต่าง</th>
+              <th class="p-3 rounded-tr-xl">สรุปการเปลี่ยนแปลง</th>
+            </tr>
+          </thead>
+          <tbody id="pairedTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ตารางบันทึกดิบทั้งหมด -->
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+      <h3 class="font-bold text-slate-800 text-base mb-3">ประวัติการบันทึกข้อมูลทั้งหมด (เฉพาะ Admin)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-teal-800 text-white">
+              <th class="p-2.5 rounded-tl-lg">วันที่</th>
+              <th class="p-2.5">HN</th>
+              <th class="p-2.5">ชื่อ-สกุล</th>
+              <th class="p-2.5">ระยะประเมิน</th>
+              <th class="p-2.5 text-center">คะแนนรวม</th>
+              <th class="p-2.5">ระดับแรงจูงใจ</th>
+              <th class="p-2.5">เกณฑ์ข้อ 7-10</th>
+              <th class="p-2.5 rounded-tr-lg">ผู้ประเมิน</th>
+            </tr>
+          </thead>
+          <tbody id="rawTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admin Login Modal -->
+  <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-800 mb-1">เข้าสู่ระบบผู้ดูแล (Admin)</h3>
+      <p class="text-xs text-slate-500 mb-4">กรุณากรอกรหัส PIN เพื่อเรียกดูข้อมูลและ Executive Dashboard</p>
+      <input type="password" id="adminPinInput" placeholder="กรอกรหัส PIN (ค่าเริ่มต้น 123456)" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-lg tracking-widest font-bold mb-3 focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+      <p id="pinErrorMsg" class="text-xs text-rose-600 text-center mb-3 hidden"></p>
+      <div class="flex gap-2">
+        <button onclick="closeAdminModal()" class="w-1/2 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">ยกเลิก</button>
+        <button onclick="verifyAdminLogin()" id="btnVerifyPin" class="w-1/2 py-2.5 rounded-xl bg-teal-700 text-white font-bold text-sm">เข้าสู่ระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // ใส่ Web App URL จาก Google Apps Script ตรงนี้
+    // ==========================================
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzwb9kdA20j8taIfNYF31Qx0RlL1bqutffGNIhON6AVNkyhSAuovhjj9j8HCzzNzHEQ/exec';
+
+    const QUESTIONS = [
+      { domain: 'ด้านที่ 1 การตระหนักรู้ปัญหา', text: '1. ฉันยอมรับว่าการใช้สุราหรือสารเสพติดของฉันอาจก่อให้เกิดปัญหาต่อตนเอง ครอบครัว หรือสังคม' },
+      { domain: 'ด้านที่ 1 การตระหนักรู้ปัญหา', text: '2. ฉันเข้าใจว่าการใช้สุราหรือสารเสพติดมีผลกระทบต่อสุขภาพร่างกาย จิตใจ และการดำเนินชีวิตของฉัน' },
+      { domain: 'ด้านที่ 2 การยอมรับและเห็นความสำคัญของการเปลี่ยนแปลง', text: '3. ฉันคิดว่าการลด ละ หรือหยุดใช้สุราหรือสารเสพติดเป็นสิ่งจำเป็นสำหรับตัวฉัน' },
+      { domain: 'ด้านที่ 2 การยอมรับและเห็นความสำคัญของการเปลี่ยนแปลง', text: '4. ฉันมองเห็นว่าหากยังคงใช้สุราหรือสารเสพติดต่อไป อาจทำให้เกิดปัญหาหรือผลเสียมากขึ้นในอนาคต' },
+      { domain: 'ด้านที่ 3 ความต้องการปรับเปลี่ยนพฤติกรรม', text: '5. ฉันมีความต้องการที่จะเปลี่ยนแปลงพฤติกรรมการใช้สุราหรือสารเสพติดของตนเอง' },
+      { domain: 'ด้านที่ 3 ความต้องการปรับเปลี่ยนพฤติกรรม', text: '6. ฉันต้องการมีชีวิตที่ดีขึ้นโดยไม่กลับไปใช้สุราหรือสารเสพติดอีก' },
+      { domain: 'ด้านที่ 4 ความตั้งใจและความมุ่งมั่น', text: '7. ฉันตั้งใจที่จะเริ่มปรับเปลี่ยนพฤติกรรมการใช้สุราหรือสารเสพติดอย่างจริงจังหลังจากจำหน่ายออกจากโรงพยาบาล' },
+      { domain: 'ด้านที่ 4 ความตั้งใจและความมุ่งมั่น', text: '8. ฉันพร้อมที่จะปฏิเสธการชักชวนหรือหลีกเลี่ยงสถานการณ์ที่อาจทำให้กลับไปใช้สุราหรือสารเสพติด' },
+      { domain: 'ด้านที่ 5 ความพร้อมในการวางแผนเปลี่ยนแปลง', text: '9. ฉันมีแนวทางหรือแผนที่ชัดเจนในการป้องกันตนเองไม่ให้กลับไปใช้สุราหรือสารเสพติดหลังจำหน่าย' },
+      { domain: 'ด้านที่ 5 ความพร้อมในการวางแผนเปลี่ยนแปลง', text: '10. ฉันพร้อมที่จะขอความช่วยเหลือจากบุคลากรสุขภาพ ครอบครัว หรือหน่วยงานที่เกี่ยวข้อง หากพบปัญหาหรือมีความเสี่ยงที่จะกลับไปใช้สุราหรือสารเสพติด' }
+    ];
+
+    const CHOICES = [
+      { score: 0, label: '0 = ไม่เห็นด้วยเลย' },
+      { score: 1, label: '1 = เห็นด้วยเล็กน้อย' },
+      { score: 2, label: '2 = เห็นด้วยปานกลาง' },
+      { score: 3, label: '3 = เห็นด้วยมาก' },
+      { score: 4, label: '4 = เห็นด้วยมากที่สุด' }
+    ];
+
+    let adminPinCache = '';
+    let allRecords = [];
+    let stageChartInstance = null;
+    let conversionChartInstance = null;
+
+    // Initialize UI
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('assessmentDate').valueAsDate = new Date();
+      renderQuestions();
+    });
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      let currentDomain = '';
+      let html = '';
+
+      QUESTIONS.forEach((q, idx) => {
+        if (q.domain !== currentDomain) {
+          currentDomain = q.domain;
+          html += `<div class="pt-2"><span class="inline-block bg-teal-800 text-white text-xs font-bold px-3 py-1 rounded-lg shadow-sm">${currentDomain}</span></div>`;
+        }
+        html += `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+            <p class="font-semibold text-slate-800 text-sm sm:text-base mb-3 leading-relaxed">${q.text} <span class="text-rose-500">*</span></p>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              ${CHOICES.map(c => `
+                <label class="radio-card cursor-pointer">
+                  <input type="radio" name="q${idx}" value="${c.score}" onchange="updateLiveScore()" class="hidden" required />
+                  <div class="text-center py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold transition">
+                    ${c.label}
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function getStageInfo(total, q9, q10) {
+      if (total <= 10) {
+        return { stage: 'Precontemplation', badgeClass: 'bg-rose-100 text-rose-800', meaning: 'ยังไม่ตระหนักหรือยังไม่มีความตั้งใจเปลี่ยนแปลง' };
+      } else if (total <= 20) {
+        return { stage: 'Contemplation', badgeClass: 'bg-amber-100 text-amber-800', meaning: 'เริ่มตระหนักและพิจารณาการเปลี่ยนแปลง' };
+      } else if (total <= 30) {
+        return { stage: 'Preparation', badgeClass: 'bg-sky-100 text-sky-800', meaning: 'มีความตั้งใจและเริ่มเตรียมความพร้อม' };
+      } else {
+        if (q9 !== undefined && (q9 < 3 || q10 < 3)) {
+          return { stage: 'Preparation (รอเสริมแผนข้อ 9-10)', badgeClass: 'bg-amber-100 text-amber-800', meaning: 'คะแนนรวมสูง แต่ข้อ 9–10 ยังไม่ถึงเกณฑ์ความพร้อมเชิงรูปธรรม' };
+        }
+        return { stage: 'Determination', badgeClass: 'bg-emerald-100 text-emerald-800', meaning: 'มีความมุ่งมั่นและพร้อมในการเปลี่ยนแปลงอย่างชัดเจน' };
+      }
+    }
+
+    function updateLiveScore() {
+      let total = 0;
+      let q9 = 0, q10 = 0;
+      for (let i = 0; i < 10; i++) {
+        const checked = document.querySelector(`input[name="q${i}"]:checked`);
+        if (checked) {
+          const val = Number(checked.value);
+          total += val;
+          if (i === 8) q9 = val;
+          if (i === 9) q10 = val;
+        }
+      }
+      document.getElementById('liveScore').textContent = total;
+      const info = getStageInfo(total, q9, q10);
+      const badge = document.getElementById('liveBadge');
+      badge.textContent = info.stage;
+      badge.className = `ml-2 px-2.5 py-0.5 rounded-full text-xs font-bold ${info.badgeClass}`;
+    }
+
+    async function submitAssessment(e) {
+      e.preventDefault();
+      if (SCRIPT_URL.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
+        alert('กรุณาใส่ Web App URL ของ Google Apps Script ในโค้ด index.html ก่อนใช้งานจริง');
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.innerHTML = '<span>กำลังบันทึกข้อมูล...</span>';
+
+      const scores = [];
+      for (let i = 0; i < 10; i++) {
+        scores.push(Number(document.querySelector(`input[name="q${i}"]:checked`).value));
+      }
+
+      const payload = {
+        action: 'submit',
+        phase: document.querySelector('input[name="phase"]:checked').value,
+        assessmentDate: document.getElementById('assessmentDate').value,
+        hn: document.getElementById('hn').value.trim(),
+        patientName: document.getElementById('patientName').value.trim(),
+        ward: document.getElementById('ward').value.trim(),
+        assessorName: document.getElementById('assessorName').value.trim(),
+        scores: scores
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          showResultModal(payload, data);
+        } else {
+          alert('เกิดข้อผิดพลาด: ' + data.message);
+        }
+      } catch (err) {
+        alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ต');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>บันทึกผลและแปลผลคะแนน</span>';
+      }
+    }
+
+    function showResultModal(payload, resData) {
+      const info = getStageInfo(resData.totalScore, payload.scores[8], payload.scores[9]);
+      document.getElementById('resPatientInfo').textContent = `HN: ${payload.hn} | ${payload.patientName}`;
+      document.getElementById('resPhase').textContent = payload.phase;
+      document.getElementById('resScoreBig').textContent = `${resData.totalScore}/40`;
+      
+      const badge = document.getElementById('resStageBadge');
+      badge.textContent = resData.finalStage;
+      badge.className = `inline-block px-3 py-1 rounded-full text-sm font-bold mb-2 ${info.badgeClass}`;
+      document.getElementById('resMeaning').textContent = info.meaning;
+
+      const cBox = document.getElementById('resCriteriaBox');
+      if (resData.pass9_10) {
+        cBox.className = 'rounded-2xl p-3.5 mb-4 text-xs bg-emerald-50 border border-emerald-200 text-emerald-900';
+        cBox.innerHTML = `<strong>✓ ผ่านเกณฑ์ความพร้อมข้อ 7–10:</strong> ผู้ป่วยมีความตั้งใจชัดเจน มีแผนป้องกันการกลับไปใช้สาร (ข้อ 9 = ${payload.scores[8]} คะแนน) และพร้อมขอความช่วยเหลือ (ข้อ 10 = ${payload.scores[9]} คะแนน)`;
+      } else {
+        cBox.className = 'rounded-2xl p-3.5 mb-4 text-xs bg-amber-50 border border-amber-200 text-amber-900';
+        cBox.innerHTML = `<strong>! ข้อเสนอแนะทางคลินิก (ข้อ 7–10):</strong> คะแนนข้อ 9 (แผนป้องกัน = ${payload.scores[8]}) หรือข้อ 10 (ขอความช่วยเหลือ = ${payload.scores[9]}) ยังต่ำกว่า 3 คะแนน ควรทบทวนแผนป้องกันการกลับไปใช้ซ้ำก่อนจำหน่าย`;
+      }
+
+      const cmpBox = document.getElementById('resComparisonBox');
+      if (resData.preRecord) {
+        cmpBox.classList.remove('hidden');
+        const diff = resData.totalScore - resData.preRecord.totalScore;
+        document.getElementById('cmpPreScore').textContent = `${resData.preRecord.totalScore}/40`;
+        document.getElementById('cmpPreStage').textContent = resData.preRecord.stage;
+        document.getElementById('cmpPostScore').textContent = `${resData.totalScore}/40`;
+        document.getElementById('cmpPostStage').textContent = resData.finalStage;
+        document.getElementById('cmpDiff').textContent = (diff >= 0 ? `+${diff}` : diff);
+        document.getElementById('cmpSummaryText').textContent = `สรุปผล: ผู้ป่วยมีคะแนนแรงจูงใจ${diff >= 0 ? 'เพิ่มขึ้น' : 'ลดลง'} ${Math.abs(diff)} คะแนน จากระดับ ${resData.preRecord.stage} สู่ ${resData.finalStage}`;
+      } else {
+        cmpBox.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('resultModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function resetAndCloseModal() {
+      const modal = document.getElementById('resultModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      const assessor = document.getElementById('assessorName').value;
+      const ward = document.getElementById('ward').value;
+      document.getElementById('assessmentForm').reset();
+      document.getElementById('assessmentDate').valueAsDate = new Date();
+      document.getElementById('assessorName').value = assessor;
+      document.getElementById('ward').value = ward;
+      updateLiveScore();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== ADMIN FUNCTIONS ====================
+    function openAdminModal() {
+      if (adminPinCache) {
+        switchView('admin');
+        return;
+      }
+      document.getElementById('pinErrorMsg').classList.add('hidden');
+      document.getElementById('adminPinInput').value = '';
+      const modal = document.getElementById('adminLoginModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('adminLoginModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function verifyAdminLogin() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (!pin) return;
+      adminPinCache = pin;
+      const ok = await fetchAdminData();
+      if (ok) {
+        closeAdminModal();
+        switchView('admin');
+      } else {
+        adminPinCache = '';
+      }
+    }
+
+    function logoutAdmin() {
+      adminPinCache = '';
+      allRecords = [];
+      switchView('staff');
+    }
+
+    function switchView(view) {
+      if (view === 'staff') {
+        document.getElementById('staffView').classList.remove('hidden');
+        document.getElementById('adminView').classList.add('hidden');
+        document.getElementById('btnTabStaff').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-teal-800 shadow';
+        document.getElementById('btnTabAdmin').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-teal-900/60 text-white border border-white/20';
+      } else {
+        document.getElementById('staffView').classList.add('hidden');
+        document.getElementById('adminView').classList.remove('hidden');
+        document.getElementById('btnTabAdmin').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-teal-800 shadow';
+        document.getElementById('btnTabStaff').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-teal-900/60 text-white border border-white/20';
+      }
+    }
+
+    async function fetchAdminData() {
+      const btn = document.getElementById('btnVerifyPin');
+      if (btn) btn.textContent = 'กำลังตรวจสอบ...';
+      try {
+        const res = await fetch(`${SCRIPT_URL}?pin=${encodeURIComponent(adminPinCache)}`);
+        const data = await res.json();
+        if (data.status === 'success') {
+          allRecords = data.records || [];
+          populateMonthFilter();
+          renderDashboard();
+          return true;
+        } else {
+          const errEl = document.getElementById('pinErrorMsg');
+          errEl.textContent = data.message || 'รหัสผ่านไม่ถูกต้อง';
+          errEl.classList.remove('hidden');
+          return false;
+        }
+      } catch (err) {
+        alert('เชื่อมต่อข้อมูลล้มเหลว');
+        return false;
+      } finally {
+        if (btn) btn.textContent = 'เข้าสู่ระบบ';
+      }
+    }
+
+    function populateMonthFilter() {
+      const select = document.getElementById('monthFilter');
+      const months = [...new Set(allRecords.map(r => r.monthKey))].sort().reverse();
+      select.innerHTML = '<option value="ALL">ทุกเดือน (ภาพรวมทั้งหมด)</option>' +
+        months.map(m => `<option value="${m}">ประจำเดือน ${m}</option>`).join('');
+    }
+
+    function renderDashboard() {
+      const selectedMonth = document.getElementById('monthFilter').value;
+      const filtered = selectedMonth === 'ALL' ? allRecords : allRecords.filter(r => r.monthKey === selectedMonth);
+
+      const preList = filtered.filter(r => r.phase === 'แรกรับ');
+      const postList = filtered.filter(r => r.phase === 'ก่อนจำหน่าย');
+
+      // จับคู่ HN (ใช้ข้อมูลทั้งหมดเพื่อหาแรกรับที่ตรงกับก่อนจำหน่ายในเดือนนั้น)
+      const preByHn = {};
+      allRecords.filter(r => r.phase === 'แรกรับ').forEach(r => { preByHn[r.hn] = r; });
+
+      const paired = [];
+      postList.forEach(post => {
+        const pre = preByHn[post.hn];
+        paired.push({ hn: post.hn, name: post.patientName, pre: pre || null, post: post });
+      });
+
+      // คำนวณตัวชี้วัดหลัก: Precontemplation -> Determination
+      const preWasPrecontemplation = paired.filter(p => p.pre && p.pre.rawStage === 'Precontemplation');
+      const convertedToDet = preWasPrecontemplation.filter(p => p.post.finalStage === 'Determination').length;
+      const stayedSame = preWasPrecontemplation.filter(p => p.post.rawStage === 'Precontemplation').length;
+      const movedOther = preWasPrecontemplation.length - convertedToDet - stayedSame;
+
+      const convRate = preWasPrecontemplation.length > 0
+        ? ((convertedToDet / preWasPrecontemplation.length) * 100).toFixed(1)
+        : '0.0';
+
+      document.getElementById('kpiConversionRate').textContent = `${convRate}%`;
+      document.getElementById('kpiConversionSub').textContent = `${convertedToDet} จาก ${preWasPrecontemplation.length} ราย (กลุ่ม Precontemplation แรกรับ)`;
+
+      const postDetCount = postList.filter(r => r.finalStage === 'Determination').length;
+      const postDetPct = postList.length > 0 ? ((postDetCount / postList.length) * 100).toFixed(1) : '0.0';
+      document.getElementById('kpiPostDetermination').textContent = `${postDetCount} ราย`;
+      document.getElementById('kpiPostDetSub').textContent = `คิดเป็น ${postDetPct}% ของผู้ป่วยก่อนจำหน่าย (${postList.length} ราย)`;
+
+      const validPairs = paired.filter(p => p.pre && p.post);
+      const avgPre = validPairs.length > 0 ? (validPairs.reduce((s, p) => s + p.pre.totalScore, 0) / validPairs.length) : 0;
+      const avgPost = validPairs.length > 0 ? (validPairs.reduce((s, p) => s + p.post.totalScore, 0) / validPairs.length) : 0;
+      const avgGain = avgPost - avgPre;
+      document.getElementById('kpiAvgGain').textContent = `${avgGain >= 0 ? '+' : ''}${avgGain.toFixed(1)}`;
+      document.getElementById('kpiAvgSub').textContent = `แรกรับเฉลี่ย ${avgPre.toFixed(1)} → ก่อนจำหน่าย ${avgPost.toFixed(1)}`;
+
+      document.getElementById('kpiTotalAssessments').textContent = `${filtered.length} ครั้ง`;
+      document.getElementById('kpiTotalSub').textContent = `แรกรับ ${preList.length} | ก่อนจำหน่าย ${postList.length}`;
+
+      renderCharts(preList, postList, convertedToDet, movedOther, stayedSame);
+      renderTables(paired, filtered);
+    }
+
+    function renderCharts(preList, postList, convertedToDet, movedOther, stayedSame) {
+      const stages = ['Precontemplation', 'Contemplation', 'Preparation', 'Determination'];
+      const preCounts = stages.map(s => preList.filter(r => r.rawStage === s).length);
+      const postCounts = stages.map(s => postList.filter(r => r.rawStage === s).length);
+
+      if (stageChartInstance) stageChartInstance.destroy();
+      stageChartInstance = new Chart(document.getElementById('stageChart'), {
+        type: 'bar',
+        data: {
+          labels: stages,
+          datasets: [
+            { label: 'แรกรับบำบัด', data: preCounts, backgroundColor: '#94a3b8', borderRadius: 6 },
+            { label: 'ก่อนจำหน่าย', data: postCounts, backgroundColor: '#0f766e', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      if (conversionChartInstance) conversionChartInstance.destroy();
+      conversionChartInstance = new Chart(document.getElementById('conversionChart'), {
+        type: 'doughnut',
+        data: {
+          labels: [
+            'เปลี่ยนเป็น Determination (สำเร็จ)',
+            'เปลี่ยนไประดับอื่น (Contemplation/Preparation)',
+            'ไม่เปลี่ยนระดับ (คงเดิม Precontemplation)'
+          ],
+          datasets: [{
+            data: [convertedToDet, movedOther, stayedSame],
+            backgroundColor: ['#059669', '#f59e0b', '#e11d48']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    function renderTables(paired, filtered) {
+      const pBody = document.getElementById('pairedTableBody');
+      if (paired.length === 0) {
+        pBody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">ยังไม่มีข้อมูลผู้ป่วยก่อนจำหน่ายในรอบเดือนที่เลือก</td></tr>';
+      } else {
+        pBody.innerHTML = paired.map(p => {
+          const preText = p.pre ? `${p.pre.totalScore}/40 (${p.pre.rawStage})` : '<span class="text-slate-400">ไม่มีข้อมูลแรกรับ</span>';
+          const postText = `${p.post.totalScore}/40 (${p.post.finalStage})`;
+          const diff = p.pre ? (p.post.totalScore - p.pre.totalScore) : null;
+          const diffBadge = diff !== null
+            ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold ${diff > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}">${diff >= 0 ? '+' : ''}${diff}</span>`
+            : '-';
+          const status = p.pre && p.pre.rawStage === 'Precontemplation' && p.post.finalStage === 'Determination'
+            ? '<span class="text-emerald-700 font-bold text-xs">✓ บรรลุเป้าหมาย (Pre → Det)</span>'
+            : `<span class="text-slate-600 text-xs">${p.post.finalStage}</span>`;
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-semibold">${p.hn}</td>
+              <td class="p-3">${p.name}</td>
+              <td class="p-3 text-xs">${preText}</td>
+              <td class="p-3 text-xs font-semibold text-teal-800">${postText}</td>
+              <td class="p-3 text-center">${diffBadge}</td>
+              <td class="p-3">${status}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const rBody = document.getElementById('rawTableBody');
+      rBody.innerHTML = filtered.slice().reverse().map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5">${r.assessmentDate}</td>
+          <td class="p-2.5 font-semibold">${r.hn}</td>
+          <td class="p-2.5">${r.patientName}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[11px] font-semibold ${r.phase === 'ก่อนจำหน่าย' ? 'bg-teal-100 text-teal-800' : 'bg-slate-100 text-slate-700'}">${r.phase}</span></td>
+          <td class="p-2.5 text-center font-bold">${r.totalScore}/40</td>
+          <td class="p-2.5 font-semibold">${r.finalStage}</td>
+          <td class="p-2.5">${r.criteriaStatus}</td>
+          <td class="p-2.5 text-slate-500">${r.assessorName}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportCSV() {
+      if (allRecords.length === 0) return;
+      const headers = ['เดือน', 'วันที่ประเมิน', 'HN', 'ชื่อ-สกุล', 'หน่วยงาน', 'ระยะประเมิน', 'ข้อ1', 'ข้อ2', 'ข้อ3', 'ข้อ4', 'ข้อ5', 'ข้อ6', 'ข้อ7', 'ข้อ8', 'ข้อ9', 'ข้อ10', 'คะแนนรวม', 'ระดับคะแนนดิบ', 'ระดับสรุปผล', 'เกณฑ์ข้อ7-10', 'ผู้ประเมิน'];
+      const rows = allRecords.map(r => [
+        r.monthKey, r.assessmentDate, r.hn, `"${r.patientName}"`, `"${r.ward}"`, r.phase,
+        ...r.scores, r.totalScore, r.rawStage, `"${r.finalStage}"`, r.criteriaStatus, `"${r.assessorName}"`
+      ]);
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `รายงานประเมินแรงจูงใจ_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+    }
+  </script>
+</body>
+</html>
