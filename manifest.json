@@ -1,0 +1,16 @@
+{
+  "name": "แบบประเมินแรงจูงใจการปรับเปลี่ยนพฤติกรรม",
+  "short_name": "ประเมินแรงจูงใจ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0fdf4",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
